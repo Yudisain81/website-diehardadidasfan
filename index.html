@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>diehardadidasfan</title>
+  <meta name="description" content="Sepatu adidas dan jaket Stone Island bekas pakai. Tanya ketersediaan langsung lewat WhatsApp.">
+  <meta property="og:title" content="diehardadidasfan">
+  <meta property="og:description" content="Sepatu adidas dan jaket Stone Island bekas pakai. Tanya ketersediaan langsung lewat WhatsApp.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M7 22h18M7 16h18M7 10h18' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#katalog">Langsung ke katalog</a>
+
+  <header class="topbar">
+    <a class="topbar__brand" href="./" data-nama-toko>diehardadidasfan</a>
+    <label class="search">
+      <span class="visually-hidden">Cari produk</span>
+      <input id="cari" type="search" placeholder="Cari nama, size, atau kode" autocomplete="off">
+    </label>
+    <a class="topbar__wa" id="wa-umum" href="#" target="_blank" rel="noopener">Chat penjual</a>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="judul-toko">
+      <h1 id="judul-toko" class="hero__mark"><span data-nama-toko>diehardadidasfan</span></h1>
+      <div class="hero__foot">
+        <p class="hero__tag" data-tagline></p>
+        <p class="hero__count" id="ringkasan" aria-live="polite">Memuat katalog…</p>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Kategori">
+      <button class="tab" data-kategori="" aria-pressed="true">Semua</button>
+      <button class="tab" data-kategori="Sepatu" aria-pressed="false">Sepatu</button>
+      <button class="tab" data-kategori="Jaket" aria-pressed="false">Jaket</button>
+    </nav>
+
+    <form class="filters" id="filter" aria-label="Filter produk">
+      <label class="filter">
+        <span>Brand</span>
+        <select name="brand"><option value="">Semua brand</option></select>
+      </label>
+      <label class="filter">
+        <span>Size</span>
+        <select name="size"><option value="">Semua size</option></select>
+      </label>
+      <label class="filter">
+        <span>Harga</span>
+        <select name="harga">
+          <option value="">Semua harga</option>
+          <option value="0-1000000">Di bawah Rp1 jt</option>
+          <option value="1000000-2000000">Rp1–2 jt</option>
+          <option value="2000000-5000000">Rp2–5 jt</option>
+          <option value="5000000-">Di atas Rp5 jt</option>
+        </select>
+      </label>
+      <label class="filter">
+        <span>Urutkan</span>
+        <select name="urut">
+          <option value="baru">Terbaru</option>
+          <option value="murah">Harga terendah</option>
+          <option value="mahal">Harga tertinggi</option>
+          <option value="kondisi">Kondisi terbaik</option>
+        </select>
+      </label>
+      <label class="filter filter--check">
+        <input type="checkbox" name="sembunyikan">
+        <span>Sembunyikan yang terjual</span>
+      </label>
+    </form>
+
+    <section id="katalog" class="grid" aria-label="Daftar produk"></section>
+
+    <div class="more">
+      <button class="more__btn" id="tampilkan-lagi" hidden>Tampilkan lagi</button>
+    </div>
+  </main>
+
+  <section class="howto frame" aria-labelledby="cara-beli">
+    <h2 id="cara-beli">Cara beli</h2>
+    <ol>
+      <li><strong>Pilih barang.</strong> Buka detailnya untuk melihat foto, size, dan catatan kondisi.</li>
+      <li><strong>Tanya lewat WhatsApp.</strong> Pesan sudah berisi nama dan kode barang, tinggal kirim.</li>
+      <li><strong>Transfer dan kirim.</strong> Setelah sepakat, barang dikemas dan dikirim dengan nomor resi.</li>
+    </ol>
+  </section>
+
+  <footer class="footer">
+    <div class="frame footer__inner">
+      <p class="footer__mark" data-nama-toko>diehardadidasfan</p>
+      <p>Semua barang bekas pakai milik pribadi, bukan toko resmi brand mana pun. Nama brand dipakai hanya untuk menjelaskan barang.</p>
+      <a class="footer__wa" id="wa-footer" href="#" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>
+    </div>
+  </footer>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-nama">
+    <div class="detail__inner">
+      <button class="detail__close" id="tutup" aria-label="Tutup detail">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <div class="detail__media">
+        <div class="detail__main" id="detail-foto"></div>
+        <div class="detail__thumbs" id="detail-thumbs"></div>
+      </div>
+      <div class="detail__info">
+        <p class="detail__brand" id="detail-brand"></p>
+        <h2 class="detail__nama" id="detail-nama"></h2>
+        <p class="detail__harga" id="detail-harga"></p>
+        <dl class="detail__spec" id="detail-spec"></dl>
+        <p class="detail__catatan" id="detail-catatan"></p>
+        <a class="detail__wa" id="detail-wa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+          <span id="detail-wa-teks">Tanya lewat WhatsApp</span>
+        </a>
+        <button class="detail__share" id="detail-share" type="button">Salin link barang</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

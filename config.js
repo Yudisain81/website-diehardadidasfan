@@ -1,0 +1,25 @@
+// =====================================================================
+//  PENGATURAN TOKO — cukup ubah file ini, tidak perlu menyentuh file lain
+// =====================================================================
+window.TOKO = {
+  // Nama toko. Ganti kapan saja, semua tampilan ikut berubah.
+  nama: "diehardadidasfan",
+
+  // Kalimat singkat di bawah nama toko.
+  tagline: "Sepatu adidas dan jaket Stone Island bekas pakai, dicek satu per satu sebelum dipajang.",
+
+  // Nomor WhatsApp penjual, format internasional tanpa "+" dan tanpa spasi.
+  // Contoh: 6281234567890
+  whatsapp: "6281234567890",
+
+  // Link CSV dari Google Sheets (File → Bagikan → Publikasikan ke web → CSV).
+  // Kosongkan ("") untuk memakai data contoh di data/produk-contoh.csv.
+  sheetCsvUrl: "",
+
+  // Berapa produk yang tampil sebelum tombol "Tampilkan lagi".
+  perHalaman: 24,
+
+  // Template pesan WhatsApp. {nama}, {size}, {kode}, {harga}, {link} akan diisi otomatis.
+  pesanWA:
+    "Halo, saya tertarik dengan {nama} (size {size}, kode {kode}, {harga}). Apakah masih tersedia?\n{link}",
+};

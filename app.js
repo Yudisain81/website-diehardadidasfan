@@ -1,0 +1,342 @@
+(() => {
+  "use strict";
+
+  const T = window.TOKO || {};
+  const PER = T.perHalaman || 24;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // -----------------------------------------------------------------
+  //  Nama toko & teks dari config
+  // -----------------------------------------------------------------
+  $$("[data-nama-toko]").forEach((el) => (el.textContent = T.nama || "toko"));
+  $$("[data-tagline]").forEach((el) => (el.textContent = T.tagline || ""));
+  document.title = T.nama || document.title;
+
+  const waBase = T.whatsapp ? `https://wa.me/${T.whatsapp}` : null;
+  ["#wa-umum", "#wa-footer"].forEach((s) => {
+    const a = $(s);
+    if (waBase) a.href = `${waBase}?text=${encodeURIComponent("Halo, saya mau tanya soal barang di katalog.")}`;
+    else a.hidden = true;
+  });
+
+  // Nama toko di hero dibuat pas selebar kotaknya
+  const mark = $(".hero__mark");
+  const fitMark = () => {
+    const span = mark.firstElementChild;
+    mark.style.fontSize = "100px";
+    const ratio = mark.clientWidth / span.scrollWidth;
+    mark.style.fontSize = `${Math.floor(100 * ratio * 0.995 * 10) / 10}px`;
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMark);
+  fitMark();
+  new ResizeObserver(fitMark).observe(mark);
+
+  // -----------------------------------------------------------------
+  //  Data
+  // -----------------------------------------------------------------
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') q = false;
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); rows.push(row); row = []; field = "";
+      } else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    const head = rows.shift().map((h) => h.trim().toLowerCase());
+    return rows
+      .filter((r) => r.some((v) => v.trim()))
+      .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+
+  // Ubah link Google Drive biasa menjadi link gambar langsung
+  function fotoUrl(u) {
+    const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+    return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1200` : u;
+  }
+
+  const angka = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
+
+  function normalisasi(r, i) {
+    const status = (r.status || "tersedia").toLowerCase();
+    return {
+      urutan: i,
+      kode: r.kode || `#${i + 1}`,
+      kategori: r.kategori || "",
+      brand: r.brand || "",
+      nama: r.nama || "Tanpa nama",
+      size: r.size || "",
+      kondisi: Math.max(0, Math.min(10, Math.round(Number(String(r.kondisi).replace(",", ".")) || 0))),
+      harga: angka(r.harga),
+      status: ["terjual", "sold"].includes(status) ? "terjual" : ["dipesan", "booked", "hold"].includes(status) ? "dipesan" : "tersedia",
+      foto: (r.foto || "").split(/[|\n]/).map((s) => s.trim()).filter(Boolean).map(fotoUrl),
+      catatan: r.catatan || "",
+    };
+  }
+
+  const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+
+  // Gambar pengganti bila foto belum diisi
+  const SIL = {
+    Sepatu: '<path d="M14 70c0-6 3-11 8-13l20-6c6-2 10-6 13-11l4-7c2-3 6-4 9-2 8 6 18 9 28 9h4c3 0 5 2 5 5v4c0 3 3 6 6 7l13 3c7 2 12 8 12 15v3c0 3-2 5-5 5H19c-3 0-5-2-5-5z" fill="#e6e6e2"/><path d="M14 74h122v3c0 2-2 4-4 4H18c-2 0-4-2-4-4z" fill="#d3d3ce"/><path d="M64 47l22 10M70 41l22 10M58 53l22 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    Jaket: '<path d="M58 18l17 9 17-9 22 8 14 44-14 5-6-20v60H42V55l-6 20-14-5 14-44z" fill="#e6e6e2"/><path d="M75 27v80" stroke="#fff" stroke-width="2"/><rect x="88" y="44" width="10" height="10" fill="#d3d3ce"/>',
+  };
+  const placeholder = (kat) =>
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 120">${SIL[kat] || SIL.Jaket}</svg>`);
+  const fotoPertama = (p) => p.foto[0] || placeholder(p.kategori);
+
+  // -----------------------------------------------------------------
+  //  State & filter
+  // -----------------------------------------------------------------
+  let semua = [];
+  let tampil = PER;
+  const st = { kategori: "", q: "", brand: "", size: "", harga: "", urut: "baru", sembunyikan: false };
+
+  const form = $("#filter");
+  const grid = $("#katalog");
+
+  function urutSize(a, b) {
+    const na = parseFloat(a), nb = parseFloat(b);
+    const huruf = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+    if (!isNaN(na) && !isNaN(nb)) return na - nb || a.localeCompare(b);
+    if (!isNaN(na)) return -1;
+    if (!isNaN(nb)) return 1;
+    return huruf.indexOf(a.toUpperCase()) - huruf.indexOf(b.toUpperCase());
+  }
+
+  function isiPilihan() {
+    const basis = semua.filter((p) => !st.kategori || p.kategori === st.kategori);
+    const set = (name, values, label) => {
+      const sel = form.elements[name];
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${label}</option>` + values.map((v) => `<option>${esc(v)}</option>`).join("");
+      sel.value = values.includes(cur) ? cur : "";
+      st[name] = sel.value;
+    };
+    set("brand", [...new Set(basis.map((p) => p.brand).filter(Boolean))].sort(), "Semua brand");
+    set("size", [...new Set(basis.map((p) => p.size).filter(Boolean))].sort(urutSize), "Semua size");
+  }
+
+  function hasilFilter() {
+    const q = st.q.toLowerCase();
+    const [min, max] = st.harga ? st.harga.split("-").map((v) => (v ? Number(v) : null)) : [null, null];
+    const list = semua.filter((p) =>
+      (!st.kategori || p.kategori === st.kategori) &&
+      (!st.brand || p.brand === st.brand) &&
+      (!st.size || p.size === st.size) &&
+      (min == null || p.harga >= min) &&
+      (max == null || p.harga < max) &&
+      (!st.sembunyikan || p.status !== "terjual") &&
+      (!q || `${p.nama} ${p.brand} ${p.size} ${p.kode} ${p.kategori}`.toLowerCase().includes(q))
+    );
+    // Barang terjual selalu di belakang
+    const sold = (p) => (p.status === "terjual" ? 1 : 0);
+    const cmp = {
+      baru: (a, b) => b.urutan - a.urutan,
+      murah: (a, b) => a.harga - b.harga,
+      mahal: (a, b) => b.harga - a.harga,
+      kondisi: (a, b) => b.kondisi - a.kondisi,
+    }[st.urut];
+    return list.sort((a, b) => sold(a) - sold(b) || cmp(a, b));
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const meter = (n) =>
+    `<span class="meter" aria-label="Kondisi ${n} dari 10"><span class="meter__bars" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>${n}/10</span>`;
+
+  const stamp = (s) => (s === "terjual" ? '<span class="stamp stamp--terjual">Terjual</span>' : s === "dipesan" ? '<span class="stamp stamp--dipesan">Dipesan</span>' : "");
+
+  function kartu(p) {
+    const alt = p.foto[1];
+    return `<button class="card is-${p.status}" data-kode="${esc(p.kode)}" aria-label="${esc(p.nama)}, size ${esc(p.size)}, ${rupiah(p.harga)}${p.status !== "tersedia" ? ", " + p.status : ""}">
+      <div class="card__media">
+        <img src="${esc(fotoPertama(p))}" alt="" loading="lazy" decoding="async" class="${alt ? "has-alt" : ""}">
+        ${alt ? `<img src="${esc(alt)}" alt="" loading="lazy" decoding="async" class="is-alt">` : ""}
+        <span class="card__code">${esc(p.kode)}</span>
+        ${stamp(p.status)}
+      </div>
+      <div class="card__body">
+        <p class="card__nama">${esc(p.nama)}</p>
+        <p class="card__harga">${rupiah(p.harga)}</p>
+        <div class="card__meta"><span>Size ${esc(p.size)}</span>${meter(p.kondisi)}</div>
+      </div>
+    </button>`;
+  }
+
+  function render() {
+    const list = hasilFilter();
+    const tersedia = semua.filter((p) => p.status !== "terjual").length;
+    $("#ringkasan").textContent = `${tersedia} barang tersedia dari ${semua.length} yang pernah dipajang`;
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty"><p>Tidak ada barang yang cocok dengan filter ini.</p><button type="button" id="reset">Hapus semua filter</button></div>`;
+      $("#reset").onclick = reset;
+    } else {
+      grid.innerHTML = list.slice(0, tampil).map(kartu).join("");
+    }
+    const sisa = list.length - tampil;
+    const btn = $("#tampilkan-lagi");
+    btn.hidden = sisa <= 0;
+    btn.textContent = `Tampilkan ${Math.min(sisa, PER)} lagi (sisa ${sisa})`;
+  }
+
+  function reset() {
+    form.reset();
+    Object.assign(st, { brand: "", size: "", harga: "", urut: "baru", sembunyikan: false, q: "" });
+    $("#cari").value = "";
+    pilihKategori("");
+  }
+
+  function pilihKategori(k) {
+    st.kategori = k;
+    $$(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.kategori === k)));
+    tampil = PER;
+    isiPilihan();
+    render();
+  }
+
+  $$(".tab").forEach((t) => t.addEventListener("click", () => pilihKategori(t.dataset.kategori)));
+
+  form.addEventListener("change", () => {
+    st.brand = form.elements.brand.value;
+    st.size = form.elements.size.value;
+    st.harga = form.elements.harga.value;
+    st.urut = form.elements.urut.value;
+    st.sembunyikan = form.elements.sembunyikan.checked;
+    tampil = PER;
+    render();
+  });
+  form.addEventListener("submit", (e) => e.preventDefault());
+
+  let t;
+  $("#cari").addEventListener("input", (e) => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      st.q = e.target.value.trim();
+      tampil = PER;
+      render();
+    }, 150);
+  });
+
+  $("#tampilkan-lagi").addEventListener("click", () => {
+    tampil += PER;
+    render();
+  });
+
+  // -----------------------------------------------------------------
+  //  Detail
+  // -----------------------------------------------------------------
+  const dlg = $("#detail");
+
+  function linkBarang(p) {
+    const u = new URL(location.href);
+    u.hash = encodeURIComponent(p.kode);
+    return u.toString();
+  }
+
+  function bukaDetail(p, dariHash = false) {
+    const fotos = p.foto.length ? p.foto : [placeholder(p.kategori)];
+    const main = $("#detail-foto");
+    const thumbs = $("#detail-thumbs");
+    const tampilFoto = (i) => {
+      main.innerHTML = `<img src="${esc(fotos[i])}" alt="${esc(p.nama)}, foto ${i + 1} dari ${fotos.length}">`;
+      $$("button", thumbs).forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
+    };
+    thumbs.innerHTML = fotos.length > 1
+      ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" alt=""></button>`).join("")
+      : "";
+    $$("button", thumbs).forEach((b, i) => b.addEventListener("click", () => tampilFoto(i)));
+    tampilFoto(0);
+
+    $("#detail-brand").textContent = [p.brand, p.kategori].filter(Boolean).join(", ");
+    $("#detail-nama").textContent = p.nama;
+    $("#detail-harga").innerHTML = p.status === "terjual" ? `<s>${rupiah(p.harga)}</s> Terjual` : rupiah(p.harga) + (p.status === "dipesan" ? ", sedang dipesan" : "");
+    $("#detail-spec").innerHTML = `
+      <dt>Kode</dt><dd>${esc(p.kode)}</dd>
+      <dt>Size</dt><dd>${esc(p.size)}</dd>
+      <dt>Kondisi</dt><dd>${meter(p.kondisi)}</dd>`;
+    $("#detail-catatan").textContent = p.catatan;
+
+    const wa = $("#detail-wa");
+    const teks = $("#detail-wa-teks");
+    if (!waBase) {
+      wa.setAttribute("aria-disabled", "true");
+      teks.textContent = "Nomor WhatsApp belum diatur";
+    } else if (p.status === "terjual") {
+      wa.removeAttribute("aria-disabled");
+      wa.href = `${waBase}?text=${encodeURIComponent(`Halo, ${p.nama} (${p.kode}) sudah terjual. Ada barang serupa di size ${p.size}?`)}`;
+      teks.textContent = "Tanya barang serupa";
+    } else {
+      wa.removeAttribute("aria-disabled");
+      const pesan = (T.pesanWA || "Halo, saya tertarik dengan {nama} ({kode}).")
+        .replace("{nama}", p.nama).replace("{size}", p.size).replace("{kode}", p.kode)
+        .replace("{harga}", rupiah(p.harga)).replace("{link}", linkBarang(p));
+      wa.href = `${waBase}?text=${encodeURIComponent(pesan)}`;
+      teks.textContent = "Tanya lewat WhatsApp";
+    }
+
+    const share = $("#detail-share");
+    share.textContent = "Salin link barang";
+    share.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(linkBarang(p));
+        share.textContent = "Link disalin";
+      } catch {
+        share.textContent = linkBarang(p);
+      }
+    };
+
+    if (!dariHash) history.replaceState(null, "", "#" + encodeURIComponent(p.kode));
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
+  grid.addEventListener("click", (e) => {
+    const c = e.target.closest(".card");
+    if (!c) return;
+    const p = semua.find((x) => x.kode === c.dataset.kode);
+    if (p) bukaDetail(p);
+  });
+
+  $("#tutup").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
+
+  function dariHash() {
+    const k = decodeURIComponent(location.hash.slice(1));
+    const p = k && semua.find((x) => x.kode === k);
+    if (p) bukaDetail(p, true);
+  }
+  window.addEventListener("hashchange", dariHash);
+
+  // -----------------------------------------------------------------
+  //  Muat
+  // -----------------------------------------------------------------
+  async function muat() {
+    const url = T.sheetCsvUrl || "data/produk-contoh.csv";
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(res.status);
+      semua = parseCSV(await res.text()).map(normalisasi);
+      isiPilihan();
+      render();
+      dariHash();
+    } catch (err) {
+      console.error(err);
+      $("#ringkasan").textContent = "Katalog gagal dimuat";
+      grid.innerHTML = `<div class="empty"><p>Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman ini.</p><button type="button" onclick="location.reload()">Muat ulang</button></div>`;
+    }
+  }
+  muat();
+})();
