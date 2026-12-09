@@ -58,11 +58,35 @@
       .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
   }
 
-  // Ubah link Google Drive biasa menjadi link gambar langsung
+  // Foto bisa berupa:
+  //  - link Google Drive biasa → diubah menjadi link gambar langsung
+  //  - nama file saja (mis. sh-001-1.jpg) → diambil dari folder foto/ di repo
+  //  - link gambar lain (https://...) → dipakai apa adanya
+  const driveId = (u) => (u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]+)/) || u.match(/googleusercontent\.com\/d\/([\w-]+)/) || [])[1];
   function fotoUrl(u) {
-    const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
-    return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1200` : u;
+    const id = driveId(u);
+    if (id) return `https://lh3.googleusercontent.com/d/${id}=w1200`;
+    if (!/^(https?:|data:)/.test(u)) return "foto/" + u.replace(/^\/?(foto\/)?/, "");
+    return u;
   }
+
+  // Google Drive kadang menolak bila banyak foto diminta bersamaan.
+  // Foto yang gagal dicoba lagi beberapa kali, bergantian dengan alamat cadangan Drive.
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.src.startsWith("data:")) return;
+    const coba = Number(img.dataset.coba || 0);
+    const id = driveId(img.src);
+    if (!id || coba >= 5) {
+      if (img.dataset.kat !== undefined) img.src = placeholder(img.dataset.kat);
+      return;
+    }
+    img.dataset.coba = coba + 1;
+    const alamat = coba % 2 === 0
+      ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
+      : `https://lh3.googleusercontent.com/d/${id}=w1200`;
+    setTimeout(() => (img.src = alamat), 600 * 2 ** coba + Math.random() * 400);
+  }, true);
 
   const angka = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
 
@@ -161,8 +185,8 @@
     const alt = p.foto[1];
     return `<button class="card is-${p.status}" data-kode="${esc(p.kode)}" aria-label="${esc(p.nama)}, size ${esc(p.size)}, ${rupiah(p.harga)}${p.status !== "tersedia" ? ", " + p.status : ""}">
       <div class="card__media">
-        <img src="${esc(fotoPertama(p))}" alt="" loading="lazy" decoding="async" class="${alt ? "has-alt" : ""}">
-        ${alt ? `<img src="${esc(alt)}" alt="" loading="lazy" decoding="async" class="is-alt">` : ""}
+        <img src="${esc(fotoPertama(p))}" alt="" loading="lazy" decoding="async" class="${alt ? "has-alt" : ""}" data-kat="${esc(p.kategori)}">
+        ${alt ? `<img data-src="${esc(alt)}" alt="" decoding="async" class="is-alt">` : ""}
         <span class="card__code">${esc(p.kode)}</span>
         ${stamp(p.status)}
       </div>
@@ -250,11 +274,11 @@
     const main = $("#detail-foto");
     const thumbs = $("#detail-thumbs");
     const tampilFoto = (i) => {
-      main.innerHTML = `<img src="${esc(fotos[i])}" alt="${esc(p.nama)}, foto ${i + 1} dari ${fotos.length}">`;
+      main.innerHTML = `<img src="${esc(fotos[i])}" data-kat="${esc(p.kategori)}" alt="${esc(p.nama)}, foto ${i + 1} dari ${fotos.length}">`;
       $$("button", thumbs).forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
     };
     thumbs.innerHTML = fotos.length > 1
-      ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" alt=""></button>`).join("")
+      ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" data-kat="${esc(p.kategori)}" alt=""></button>`).join("")
       : "";
     $$("button", thumbs).forEach((b, i) => b.addEventListener("click", () => tampilFoto(i)));
     tampilFoto(0);
@@ -301,6 +325,15 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
+
+  // Foto kedua baru diambil saat kursor mendekat, supaya tidak membebani Drive
+  grid.addEventListener("pointerover", (e) => {
+    const img = e.target.closest(".card")?.querySelector("img.is-alt[data-src]");
+    if (!img) return;
+    img.addEventListener("load", () => img.parentElement.classList.add("alt-siap"), { once: true });
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+  });
 
   grid.addEventListener("click", (e) => {
     const c = e.target.closest(".card");

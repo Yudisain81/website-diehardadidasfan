@@ -59,7 +59,15 @@ Pilihan paling mudah: **Google Drive**.
 
 Tips: foto produk di latar putih/polos, rasio persegi, lebar sekitar 1200px. Foto pertama tampil di kartu; foto kedua muncul saat kursor diarahkan ke kartu.
 
-Kalau suatu saat Drive terasa lambat, alternatifnya Cloudinary (gratis 25 GB).
+### Cara yang lebih andal: folder `foto/` di repo
+
+Google Drive bukan layanan hosting gambar. Saat banyak foto diminta bersamaan, Drive kadang menolak sebagian. Situs sudah otomatis mencoba lagi, tapi untuk 100+ produk cara ini lebih stabil:
+
+1. Di GitHub, buka repo → **Add file → Upload files** → seret foto ke sana, dan ketik `foto/` di depan nama file agar masuk folder `foto`.
+2. Beri nama yang mudah, mis. `sh-001-1.jpg`, `sh-001-2.jpg`.
+3. Di kolom `foto` cukup tulis nama file-nya: `sh-001-1.jpg | sh-001-2.jpg`.
+
+Link Drive dan nama file boleh dicampur di Sheet yang sama.
 
 ## 4. Online gratis dengan GitHub Pages
 

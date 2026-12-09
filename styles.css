@@ -283,8 +283,8 @@ button, input, select { font: inherit; color: inherit; }
   transition: opacity 0.25s;
 }
 .card__media img.is-alt { opacity: 0; }
-.card:hover .card__media img.is-alt { opacity: 1; }
-.card:hover .card__media img.has-alt { opacity: 0; }
+.card:hover .card__media.alt-siap img.is-alt { opacity: 1; }
+.card:hover .card__media.alt-siap img.has-alt { opacity: 0; }
 
 .card__code {
   position: absolute; left: var(--s3); top: var(--s3);
