@@ -611,3 +611,6 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Foto yang sedang dicoba ulang disembunyikan agar tidak tampil ikon rusak */
+img.menunggu { visibility: hidden; }

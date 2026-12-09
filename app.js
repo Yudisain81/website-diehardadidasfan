@@ -82,11 +82,13 @@
       return;
     }
     img.dataset.coba = coba + 1;
+    img.classList.add("menunggu");
     const alamat = coba % 2 === 0
       ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
       : `https://lh3.googleusercontent.com/d/${id}=w1200`;
     setTimeout(() => (img.src = alamat), 600 * 2 ** coba + Math.random() * 400);
   }, true);
+  document.addEventListener("load", (e) => e.target.classList?.remove("menunggu"), true);
 
   const angka = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
 
