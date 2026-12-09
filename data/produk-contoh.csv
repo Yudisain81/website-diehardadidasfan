@@ -1,31 +1,31 @@
-kode,kategori,brand,nama,size,kondisi,harga,status,foto,catatan
-SH-001,Sepatu,adidas,Samba OG Cloud White Core Black,42,9,1350000,tersedia,,"Dipakai 3 kali. Box ada, insole masih bersih."
-SH-002,Sepatu,adidas,Gazelle Indoor Blue Fusion,41 1/3,8,1150000,tersedia,,"Ada sedikit creasing di toe box. Sol gum masih tebal."
-JK-001,Jaket,Stone Island,Soft Shell-R e.dye Technology,L,9,4200000,tersedia,,"Badge lengkap dua kancing. Tidak ada noda."
-SH-003,Sepatu,adidas,Spezial Handball Navy Gum,43,10,1600000,tersedia,,"Baru, belum pernah dipakai. Lengkap dengan box dan tag."
-JK-002,Jaket,Stone Island,Nylon Metal Overshirt Watro,M,8,3750000,dipesan,,"Warna sedikit pudar di bagian bahu, sesuai karakter nylon metal."
-SH-004,Sepatu,adidas,Campus 00s Grey White,40 2/3,7,750000,tersedia,,"Suede agak kusam, sudah dibersihkan. Tanpa box."
-SH-005,Sepatu,adidas,SL 72 OG Preloved Brown,42 2/3,9,1250000,terjual,,""
-JK-003,Jaket,Stone Island,Garment Dyed Crinkle Reps R-NY Down Jacket,XL,9,6500000,tersedia,,"Isian bulu angsa masih mengembang penuh."
-SH-006,Sepatu,adidas,München 20 Cream White,44,8,1400000,tersedia,,"Collection SPZL. Box original ada."
-JK-004,Jaket,Stone Island,Ghost Piece O-Ventile Field Jacket,L,9,7200000,tersedia,,"Seri Ghost Piece, badge senada warna jaket."
-SH-007,Sepatu,adidas,Superstar 82 Core Black,41,8,950000,tersedia,,"Shell toe masih utuh tanpa retak."
-SH-008,Sepatu,adidas,Stan Smith Lux Off White,42,9,900000,tersedia,,""
-JK-005,Jaket,Stone Island,Membrana 3L TC Hooded Jacket,M,8,4800000,terjual,,""
-SH-009,Sepatu,adidas,Wensley SPZL Tan,43 1/3,9,1900000,tersedia,,"Langka. Dipakai sekali untuk foto."
-SH-010,Sepatu,adidas,Dublin Brown Gum,42,8,1750000,tersedia,,""
-JK-006,Jaket,Stone Island,Crewneck Sweatshirt Cotton Fleece,L,9,2300000,tersedia,,"Badge di lengan kiri, jahitan rapi."
-SH-011,Sepatu,adidas,Forum 84 Low Bright Blue,44 2/3,7,850000,tersedia,,"Ada noda kecil di midsole, tidak terlalu terlihat."
-SH-012,Sepatu,adidas,Handball Spezial Light Blue,40,10,1650000,tersedia,,"Deadstock, box dan kertas lengkap."
-JK-007,Jaket,Stone Island,Shadow Project Cargo Jacket,M,9,8500000,tersedia,,"Lini Shadow Project, detail kantong modular."
-SH-013,Sepatu,adidas,Ultraboost 1.0 Triple Black,43,8,1300000,tersedia,,""
-SH-014,Sepatu,adidas,Gazelle Bold Pink Glow,38,9,1100000,terjual,,""
-JK-008,Jaket,Stone Island,Overshirt Brushed Cotton Canvas,XL,8,3200000,tersedia,,""
-SH-015,Sepatu,adidas,Stockholm SPZL Navy,42 2/3,9,1850000,tersedia,,""
-SH-016,Sepatu,adidas,Samba Deco SPZL Brown,41 1/3,8,1450000,tersedia,,""
-JK-009,Jaket,Stone Island,Prismatic Cover Hooded Jacket,L,7,3900000,tersedia,,"Ada bekas lipatan di bagian hood."
-SH-017,Sepatu,adidas,Adizero SL Lucid Lemon,44,9,1050000,tersedia,,""
-SH-018,Sepatu,adidas,Bermuda Off White Collegiate Green,42,8,1200000,tersedia,,""
-JK-010,Jaket,Stone Island,Junior Skin Touch Nylon-TC,S,9,2600000,dipesan,,""
-SH-019,Sepatu,adidas,Taekwondo Mei Black Silver,39 1/3,9,1350000,tersedia,,""
-SH-020,Sepatu,adidas,Country OG White Green,43,8,1150000,tersedia,,""
+kode,kategori,brand,nama,size,kondisi,harga,status,foto,catatan,tanggal
+SH-001,Sepatu,adidas,Samba OG Cloud White Core Black,42,9,1350000,tersedia,,"Dipakai 3 kali. Box ada, insole masih bersih.",12/10/2026
+SH-002,Sepatu,adidas,Gazelle Indoor Blue Fusion,41 1/3,8,1150000,tersedia,,Ada sedikit creasing di toe box. Sol gum masih tebal.,14/10/2026
+JK-001,Jaket,Stone Island,Soft Shell-R e.dye Technology,L,9,4200000,tersedia,,Badge lengkap dua kancing. Tidak ada noda.,16/10/2026
+SH-003,Sepatu,adidas,Spezial Handball Navy Gum,43,10,1600000,tersedia,,"Baru, belum pernah dipakai. Lengkap dengan box dan tag.",18/10/2026
+JK-002,Jaket,Stone Island,Nylon Metal Overshirt Watro,M,8,3750000,dipesan,,"Warna sedikit pudar di bagian bahu, sesuai karakter nylon metal.",20/10/2026
+SH-004,Sepatu,adidas,Campus 00s Grey White,40 2/3,7,750000,tersedia,,"Suede agak kusam, sudah dibersihkan. Tanpa box.",22/10/2026
+SH-005,Sepatu,adidas,SL 72 OG Preloved Brown,42 2/3,9,1250000,terjual,,,24/10/2026
+JK-003,Jaket,Stone Island,Garment Dyed Crinkle Reps R-NY Down Jacket,XL,9,6500000,tersedia,,Isian bulu angsa masih mengembang penuh.,26/10/2026
+SH-006,Sepatu,adidas,München 20 Cream White,44,8,1400000,tersedia,,Collection SPZL. Box original ada.,28/10/2026
+JK-004,Jaket,Stone Island,Ghost Piece O-Ventile Field Jacket,L,9,7200000,tersedia,,"Seri Ghost Piece, badge senada warna jaket.",30/10/2026
+SH-007,Sepatu,adidas,Superstar 82 Core Black,41,8,950000,tersedia,,Shell toe masih utuh tanpa retak.,01/11/2026
+SH-008,Sepatu,adidas,Stan Smith Lux Off White,42,9,900000,tersedia,,,03/11/2026
+JK-005,Jaket,Stone Island,Membrana 3L TC Hooded Jacket,M,8,4800000,terjual,,,05/11/2026
+SH-009,Sepatu,adidas,Wensley SPZL Tan,43 1/3,9,1900000,tersedia,,Langka. Dipakai sekali untuk foto.,07/11/2026
+SH-010,Sepatu,adidas,Dublin Brown Gum,42,8,1750000,tersedia,,,09/11/2026
+JK-006,Jaket,Stone Island,Crewneck Sweatshirt Cotton Fleece,L,9,2300000,tersedia,,"Badge di lengan kiri, jahitan rapi.",11/11/2026
+SH-011,Sepatu,adidas,Forum 84 Low Bright Blue,44 2/3,7,850000,tersedia,,"Ada noda kecil di midsole, tidak terlalu terlihat.",13/11/2026
+SH-012,Sepatu,adidas,Handball Spezial Light Blue,40,10,1650000,tersedia,,"Deadstock, box dan kertas lengkap.",15/11/2026
+JK-007,Jaket,Stone Island,Shadow Project Cargo Jacket,M,9,8500000,tersedia,,"Lini Shadow Project, detail kantong modular.",17/11/2026
+SH-013,Sepatu,adidas,Ultraboost 1.0 Triple Black,43,8,1300000,tersedia,,,19/11/2026
+SH-014,Sepatu,adidas,Gazelle Bold Pink Glow,38,9,1100000,terjual,,,21/11/2026
+JK-008,Jaket,Stone Island,Overshirt Brushed Cotton Canvas,XL,8,3200000,tersedia,,,23/11/2026
+SH-015,Sepatu,adidas,Stockholm SPZL Navy,42 2/3,9,1850000,tersedia,,,25/11/2026
+SH-016,Sepatu,adidas,Samba Deco SPZL Brown,41 1/3,8,1450000,tersedia,,,27/11/2026
+JK-009,Jaket,Stone Island,Prismatic Cover Hooded Jacket,L,7,3900000,tersedia,,Ada bekas lipatan di bagian hood.,29/11/2026
+SH-017,Sepatu,adidas,Adizero SL Lucid Lemon,44,9,1050000,tersedia,,,01/12/2026
+SH-018,Sepatu,adidas,Bermuda Off White Collegiate Green,42,8,1200000,tersedia,,,03/12/2026
+JK-010,Jaket,Stone Island,Junior Skin Touch Nylon-TC,S,9,2600000,dipesan,,,05/12/2026
+SH-019,Sepatu,adidas,Taekwondo Mei Black Silver,39 1/3,9,1350000,tersedia,,,07/12/2026
+SH-020,Sepatu,adidas,Country OG White Green,43,8,1150000,tersedia,,,09/12/2026

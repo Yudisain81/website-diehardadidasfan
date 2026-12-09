@@ -19,6 +19,9 @@ window.TOKO = {
   // Berapa produk yang tampil sebelum tombol "Tampilkan lagi".
   perHalaman: 24,
 
+  // Barang diberi tanda "Baru" selama berapa hari sejak tanggal di kolom `tanggal`.
+  hariBaru: 7,
+
   // Template pesan WhatsApp. {nama}, {size}, {kode}, {harga}, {link} akan diisi otomatis.
   pesanWA:
     "Halo, saya tertarik dengan {nama} (size {size}, kode {kode}, {harga}). Apakah masih tersedia?\n{link}",

@@ -78,7 +78,7 @@
     const coba = Number(img.dataset.coba || 0);
     const id = driveId(img.src);
     if (!id || coba >= 5) {
-      if (img.dataset.kat !== undefined) img.src = placeholder(img.dataset.kat);
+      if (img.dataset.kat !== undefined) { img.classList.add("is-ph"); img.src = placeholder(img.dataset.kat); }
       return;
     }
     img.dataset.coba = coba + 1;
@@ -106,8 +106,28 @@
       status: ["terjual", "sold"].includes(status) ? "terjual" : ["dipesan", "booked", "hold"].includes(status) ? "dipesan" : "tersedia",
       foto: (r.foto || "").split(/[|\n]/).map((s) => s.trim()).filter(Boolean).map(fotoUrl),
       catatan: r.catatan || "",
+      tanggal: bacaTanggal(r.tanggal),
     };
   }
+
+  // Tanggal dari Sheet: 2026-12-09, 09/12/2026, 9-12-2026 (hari/bulan/tahun)
+  function bacaTanggal(v) {
+    v = (v || "").trim();
+    let m = v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    if (m) return new Date(+m[1], m[2] - 1, +m[3]);
+    m = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+    if (m) {
+      let [d, b] = [+m[1], +m[2]];
+      if (b > 12 && d <= 12) [d, b] = [b, d]; // format bulan/hari
+      const th = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+      return new Date(th, b - 1, d);
+    }
+    return null;
+  }
+
+  const HARI_BARU = T.hariBaru ?? 7;
+  const isBaru = (p) =>
+    p.status !== "terjual" && p.tanggal && (Date.now() - p.tanggal) / 864e5 < HARI_BARU && p.tanggal <= Date.now() + 864e5;
 
   const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 
@@ -185,11 +205,13 @@
 
   function kartu(p) {
     const alt = p.foto[1];
-    return `<button class="card is-${p.status}" data-kode="${esc(p.kode)}" aria-label="${esc(p.nama)}, size ${esc(p.size)}, ${rupiah(p.harga)}${p.status !== "tersedia" ? ", " + p.status : ""}">
+    const baru = isBaru(p);
+    const kelas = [alt && "has-alt", !p.foto.length && "is-ph"].filter(Boolean).join(" ");
+    return `<button class="card is-${p.status}" data-kode="${esc(p.kode)}" aria-label="${esc(p.nama)}, size ${esc(p.size)}, ${rupiah(p.harga)}${baru ? ", baru masuk" : ""}${p.status !== "tersedia" ? ", " + p.status : ""}">
       <div class="card__media">
-        <img src="${esc(fotoPertama(p))}" alt="" loading="lazy" decoding="async" class="${alt ? "has-alt" : ""}" data-kat="${esc(p.kategori)}">
+        <img src="${esc(fotoPertama(p))}" alt="" loading="lazy" decoding="async" class="${kelas}" data-kat="${esc(p.kategori)}">
         ${alt ? `<img data-src="${esc(alt)}" alt="" decoding="async" class="is-alt">` : ""}
-        <span class="card__code">${esc(p.kode)}</span>
+        <span class="card__tags"><span class="card__code">${esc(p.kode)}</span>${baru ? '<span class="tag-baru">Baru</span>' : ""}</span>
         ${stamp(p.status)}
       </div>
       <div class="card__body">
@@ -204,6 +226,7 @@
     const list = hasilFilter();
     const tersedia = semua.filter((p) => p.status !== "terjual").length;
     $("#ringkasan").textContent = `${tersedia} barang tersedia dari ${semua.length} yang pernah dipajang`;
+    renderHasil(list.length);
 
     if (!list.length) {
       grid.innerHTML = `<div class="empty"><p>Tidak ada barang yang cocok dengan filter ini.</p><button type="button" id="reset">Hapus semua filter</button></div>`;
@@ -216,6 +239,36 @@
     btn.hidden = sisa <= 0;
     btn.textContent = `Tampilkan ${Math.min(sisa, PER)} lagi (sisa ${sisa})`;
   }
+
+  // Jumlah hasil + filter yang sedang aktif (bisa dihapus satu per satu)
+  const LABEL_HARGA = Object.fromEntries([...form.elements.harga.options].map((o) => [o.value, o.text]));
+  function renderHasil(n) {
+    const aktif = [
+      st.q && ["q", `“${st.q}”`],
+      st.brand && ["brand", st.brand],
+      st.size && ["size", `Size ${st.size}`],
+      st.harga && ["harga", LABEL_HARGA[st.harga]],
+      st.sembunyikan && ["sembunyikan", "Tanpa yang terjual"],
+    ].filter(Boolean);
+    $("#hasil").innerHTML =
+      `<p class="hasil__n"><strong>${n}</strong> barang</p>` +
+      (aktif.length
+        ? `<ul class="hasil__chips">${aktif.map(([k, l]) => `<li><button type="button" data-hapus="${k}" aria-label="Hapus filter ${esc(l)}">${esc(l)}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button></li>`).join("")}</ul>` +
+          `<button type="button" class="hasil__reset" data-hapus="semua">Hapus semua filter</button>`
+        : "");
+  }
+
+  $("#hasil").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-hapus]")?.dataset.hapus;
+    if (!k) return;
+    if (k === "semua") return reset();
+    if (k === "q") $("#cari").value = "";
+    else if (k === "sembunyikan") form.elements.sembunyikan.checked = false;
+    else form.elements[k].value = "";
+    st[k] = k === "sembunyikan" ? false : "";
+    tampil = PER;
+    render();
+  });
 
   function reset() {
     form.reset();
@@ -264,6 +317,13 @@
   //  Detail
   // -----------------------------------------------------------------
   const dlg = $("#detail");
+  let galeriKe = () => {};
+  let galeriJumlah = 0;
+  dlg.addEventListener("keydown", (e) => {
+    if (galeriJumlah < 2 || e.target.closest("a, input, select")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); galeriKe($$("#detail-thumbs button").findIndex((b) => b.getAttribute("aria-current") === "true") + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); galeriKe($$("#detail-thumbs button").findIndex((b) => b.getAttribute("aria-current") === "true") - 1); }
+  });
 
   function linkBarang(p) {
     const u = new URL(location.href);
@@ -275,17 +335,44 @@
     const fotos = p.foto.length ? p.foto : [placeholder(p.kategori)];
     const main = $("#detail-foto");
     const thumbs = $("#detail-thumbs");
-    const tampilFoto = (i) => {
-      main.innerHTML = `<img src="${esc(fotos[i])}" data-kat="${esc(p.kategori)}" alt="${esc(p.nama)}, foto ${i + 1} dari ${fotos.length}">`;
-      $$("button", thumbs).forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
-    };
-    thumbs.innerHTML = fotos.length > 1
-      ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" data-kat="${esc(p.kategori)}" alt=""></button>`).join("")
+    const banyak = fotos.length > 1;
+    const ph = !p.foto.length ? ' class="is-ph"' : "";
+    main.innerHTML =
+      `<div class="galeri" tabindex="-1">${fotos.map((f, i) =>
+        `<img src="${esc(f)}"${ph} data-kat="${esc(p.kategori)}" alt="${esc(p.nama)}, foto ${i + 1} dari ${fotos.length}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div>` +
+      (banyak
+        ? `<button type="button" class="galeri__nav galeri__nav--prev" aria-label="Foto sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+           <button type="button" class="galeri__nav galeri__nav--next" aria-label="Foto berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+           <span class="galeri__count" aria-hidden="true">1 / ${fotos.length}</span>`
+        : "");
+    thumbs.innerHTML = banyak
+      ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" data-kat="${esc(p.kategori)}" alt="" loading="lazy"></button>`).join("")
       : "";
-    $$("button", thumbs).forEach((b, i) => b.addEventListener("click", () => tampilFoto(i)));
-    tampilFoto(0);
 
-    $("#detail-brand").textContent = [p.brand, p.kategori].filter(Boolean).join(", ");
+    const track = $(".galeri", main);
+    let aktif = 0;
+    const tandai = (i) => {
+      aktif = i;
+      $$("button", thumbs).forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
+      const c = $(".galeri__count", main);
+      if (c) c.textContent = `${i + 1} / ${fotos.length}`;
+    };
+    galeriKe = (i) => {
+      i = (i + fotos.length) % fotos.length;
+      track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      tandai(i);
+    };
+    track.addEventListener("scroll", () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== aktif) tandai(i);
+    }, { passive: true });
+    $$("button", thumbs).forEach((b, i) => b.addEventListener("click", () => galeriKe(i)));
+    $(".galeri__nav--prev", main)?.addEventListener("click", () => galeriKe(aktif - 1));
+    $(".galeri__nav--next", main)?.addEventListener("click", () => galeriKe(aktif + 1));
+    galeriJumlah = fotos.length;
+    tandai(0);
+
+    $("#detail-brand").innerHTML = esc([p.brand, p.kategori].filter(Boolean).join(", ")) + (isBaru(p) ? ' <span class="tag-baru">Baru</span>' : "");
     $("#detail-nama").textContent = p.nama;
     $("#detail-harga").innerHTML = p.status === "terjual" ? `<s>${rupiah(p.harga)}</s> Terjual` : rupiah(p.harga) + (p.status === "dipesan" ? ", sedang dipesan" : "");
     $("#detail-spec").innerHTML = `
@@ -360,15 +447,22 @@
   // -----------------------------------------------------------------
   async function muat() {
     const url = T.sheetCsvUrl || "data/produk-contoh.csv";
+    // Kerangka kartu selama data dimuat
+    grid.innerHTML = Array.from({ length: 8 }, () =>
+      '<div class="card card--skel" aria-hidden="true"><div class="card__media"></div><div class="card__body"><i></i><i></i></div></div>').join("");
+    grid.setAttribute("aria-busy", "true");
     try {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(res.status);
-      semua = parseCSV(await res.text()).map(normalisasi);
+      // Baris tanpa nama dan kode (mis. hanya berisi tanggal) diabaikan
+      semua = parseCSV(await res.text()).filter((r) => r.nama || r.kode).map(normalisasi);
+      grid.removeAttribute("aria-busy");
       isiPilihan();
       render();
       dariHash();
     } catch (err) {
       console.error(err);
+      grid.removeAttribute("aria-busy");
       $("#ringkasan").textContent = "Katalog gagal dimuat";
       grid.innerHTML = `<div class="empty"><p>Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman ini.</p><button type="button" onclick="location.reload()">Muat ulang</button></div>`;
     }

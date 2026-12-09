@@ -36,7 +36,10 @@ whatsapp: "6281234567890",      // 62 + nomor tanpa 0 di depan
 | `status` | `tersedia`, `dipesan`, atau `terjual` | `tersedia` |
 | `foto` | Link foto, pisahkan dengan `\|` bila lebih dari satu | `https://...jpg \| https://...jpg` |
 | `catatan` | Minus, kelengkapan, dll. | `Box ada, insole bersih` |
+| `tanggal` | Tanggal barang dipajang (hari/bulan/tahun). Barang diberi tanda **Baru** selama 7 hari | `09/12/2026` |
 
+> Kolom `tanggal` boleh ditambahkan di paling kanan Sheet Anda. Barang tanpa tanggal tetap tampil, hanya tanpa tanda Baru. Lama tanda Baru bisa diubah lewat `hariBaru` di `config.js`.
+>
 > Urutan "Terbaru" mengikuti urutan baris: **tambahkan produk baru di baris paling bawah**.
 > Barang terjual cukup diubah statusnya menjadi `terjual`, jangan dihapus. Barang tetap tampil dengan stempel merah (bagus sebagai bukti toko aktif), dan pengunjung bisa menyembunyikannya.
 

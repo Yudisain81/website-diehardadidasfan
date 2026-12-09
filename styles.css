@@ -112,10 +112,10 @@ button, input, select { font: inherit; color: inherit; }
    Hero: nama toko selebar bingkai
 ------------------------------------------------------------------ */
 .hero {
-  margin-top: var(--s6);
+  margin-top: var(--s5);
   border: 1px solid var(--ink);
   border-bottom: 0;
-  padding: clamp(32px, 7vw, 96px) clamp(12px, 3vw, 32px) var(--s5);
+  padding: clamp(18px, 3.2vw, 44px) clamp(12px, 3vw, 32px) var(--s4);
   container-type: inline-size;
 }
 
@@ -137,13 +137,13 @@ button, input, select { font: inherit; color: inherit; }
   justify-content: space-between;
   align-items: end;
   gap: var(--s5);
-  margin-top: clamp(24px, 5vw, 56px);
+  margin-top: clamp(14px, 2.2vw, 28px);
 }
 
 .hero__tag {
   margin: 0;
   max-width: 46ch;
-  font-size: clamp(15px, 1.4vw, 18px);
+  font-size: clamp(14px, 1.2vw, 16px);
   line-height: 1.45;
 }
 
@@ -272,25 +272,42 @@ button, input, select { font: inherit; color: inherit; }
   position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: var(--paper);
+  background: var(--wash);
 }
 
 .card__media img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: contain;
-  padding: 10%;
-  transition: opacity 0.25s;
+  object-fit: cover;
+  transition: opacity 0.25s, transform 0.5s ease;
 }
+/* Ilustrasi pengganti tetap utuh di tengah */
+.card__media img.is-ph { object-fit: contain; padding: 10%; background: var(--paper); }
+.card:hover .card__media img:not(.is-ph) { transform: scale(1.03); }
 .card__media img.is-alt { opacity: 0; }
 .card:hover .card__media.alt-siap img.is-alt { opacity: 1; }
 .card:hover .card__media.alt-siap img.has-alt { opacity: 0; }
 
-.card__code {
-  position: absolute; left: var(--s3); top: var(--s3);
-  font-size: 11px;
-  color: var(--muted);
+.card__tags {
+  position: absolute; left: var(--s2); top: var(--s2);
+  display: flex; gap: var(--s1);
+  z-index: 1;
 }
+.card__code,
+.tag-baru {
+  font-size: 11px;
+  line-height: 1;
+  padding: 5px 7px 4px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--ink);
+}
+.tag-baru {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-variation-settings: "wdth" var(--wide);
+}
+.detail__brand .tag-baru { vertical-align: 1px; margin-left: var(--s1); }
 
 .card__body {
   display: grid;
@@ -351,7 +368,9 @@ button, input, select { font: inherit; color: inherit; }
 /* Stempel status */
 .stamp {
   position: absolute;
-  right: var(--s3); top: var(--s3);
+  z-index: 1;
+  background: rgb(255 255 255 / 0.92);
+  right: var(--s2); top: var(--s2);
   font-size: 12px;
   font-weight: 700;
   font-variation-settings: "wdth" var(--wide);
@@ -389,6 +408,50 @@ button, input, select { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .more__btn:hover { background: var(--ink); color: var(--paper); }
+
+/* Jumlah hasil & filter aktif */
+.hasil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) 0;
+  min-height: 52px;
+  font-size: 13px;
+}
+.hasil__n { margin: 0; }
+.hasil__n strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hasil__chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.hasil__chips button {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 8px 5px 10px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-size: 12px;
+  cursor: pointer;
+}
+.hasil__chips button:hover { background: var(--ink); color: var(--paper); }
+.hasil__chips svg { width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.4; }
+.hasil__reset {
+  appearance: none; border: 0; background: none; padding: 0;
+  font-size: 12px; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hasil__reset:hover { color: var(--ink); }
+.hasil + .grid { border-top: 1px solid var(--line); }
+
+/* Kerangka saat memuat */
+.card--skel { cursor: default; }
+.card--skel .card__media,
+.card--skel .card__body i {
+  background: linear-gradient(90deg, var(--wash) 30%, #fafaf9 50%, var(--wash) 70%) 0 0 / 300% 100%;
+  animation: kilau 1.4s linear infinite;
+}
+.card--skel .card__body i { display: block; height: 10px; }
+.card--skel .card__body i:first-child { width: 70%; }
+.card--skel .card__body i:last-child { width: 35%; grid-column: 1; }
+@keyframes kilau { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ------------------------------------------------------------------
    Cara beli
@@ -494,7 +557,44 @@ button, input, select { font: inherit; color: inherit; }
   display: grid; place-items: center;
   background: var(--paper);
 }
-.detail__main img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
+.detail__main { position: relative; background: var(--wash); }
+.galeri {
+  display: flex;
+  width: 100%; height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.galeri::-webkit-scrollbar { display: none; }
+.galeri img {
+  flex: 0 0 100%;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  scroll-snap-align: center;
+}
+.galeri img.is-ph { padding: 12%; background: var(--paper); }
+.galeri__nav {
+  position: absolute; top: 50%;
+  translate: 0 -50%;
+  width: 44px; height: 44px;
+  display: grid; place-content: center;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.galeri__nav svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+.galeri__nav--prev { left: var(--s3); }
+.galeri__nav--next { right: var(--s3); }
+.galeri__nav:hover { background: var(--paper); border-color: var(--ink); }
+.galeri__count {
+  position: absolute; left: 50%; bottom: var(--s3);
+  translate: -50% 0;
+  font-size: 12px;
+  padding: 3px 8px;
+  background: rgb(255 255 255 / 0.92);
+  font-variant-numeric: tabular-nums;
+}
 .detail__thumbs {
   display: flex;
   border-top: 1px solid var(--line);
@@ -511,7 +611,7 @@ button, input, select { font: inherit; color: inherit; }
   opacity: 0.55;
 }
 .detail__thumbs button[aria-current="true"] { opacity: 1; box-shadow: inset 0 -2px 0 var(--ink); }
-.detail__thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.detail__thumbs img { width: 100%; height: 100%; object-fit: cover; }
 
 .detail__info {
   padding: var(--s7) var(--s6) var(--s6);
@@ -596,7 +696,7 @@ button, input, select { font: inherit; color: inherit; }
   .card__body { grid-template-columns: 1fr; padding: var(--s3); }
   .card__harga { grid-column: 1; grid-row: auto; }
   .hero { margin-top: var(--s4); }
-  .hero__foot { flex-direction: column; align-items: start; }
+  .hero__foot { flex-direction: column; align-items: start; gap: var(--s2); }
   .hero__count { text-align: left; }
   .howto { grid-template-columns: 1fr; }
   .howto ol { grid-template-columns: 1fr; }
@@ -606,6 +706,8 @@ button, input, select { font: inherit; color: inherit; }
   .detail__media { border-right: 0; border-bottom: 1px solid var(--line); }
   .detail__info { padding: var(--s5) var(--s4) var(--s6); }
   .detail__wa { position: sticky; bottom: var(--s3); }
+  .galeri__nav { display: none; }
+  .hasil { padding-inline: var(--s1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
