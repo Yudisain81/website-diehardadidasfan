@@ -129,7 +129,7 @@
   const isBaru = (p) =>
     p.status !== "terjual" && p.tanggal && (Date.now() - p.tanggal) / 864e5 < HARI_BARU && p.tanggal <= Date.now() + 864e5;
 
-  const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+  const rupiah = (n) => (n ? "Rp" + n.toLocaleString("id-ID") : "Harga menyusul");
 
   // Gambar pengganti bila foto belum diisi
   const SIL = {
@@ -199,7 +199,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const meter = (n) =>
-    `<span class="meter" aria-label="Kondisi ${n} dari 10"><span class="meter__bars" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>${n}/10</span>`;
+    !n ? "" : `<span class="meter" aria-label="Kondisi ${n} dari 10"><span class="meter__bars" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>${n}/10</span>`;
 
   const stamp = (s) => (s === "terjual" ? '<span class="stamp stamp--terjual">Terjual</span>' : s === "dipesan" ? '<span class="stamp stamp--dipesan">Dipesan</span>' : "");
 
@@ -217,7 +217,7 @@
       <div class="card__body">
         <p class="card__nama">${esc(p.nama)}</p>
         <p class="card__harga">${rupiah(p.harga)}</p>
-        <div class="card__meta"><span>Size ${esc(p.size)}</span>${meter(p.kondisi)}</div>
+        <div class="card__meta"><span>${p.size ? "Size " + esc(p.size) : ""}</span>${meter(p.kondisi)}</div>
       </div>
     </button>`;
   }
@@ -377,8 +377,8 @@
     $("#detail-harga").innerHTML = p.status === "terjual" ? `<s>${rupiah(p.harga)}</s> Terjual` : rupiah(p.harga) + (p.status === "dipesan" ? ", sedang dipesan" : "");
     $("#detail-spec").innerHTML = `
       <dt>Kode</dt><dd>${esc(p.kode)}</dd>
-      <dt>Size</dt><dd>${esc(p.size)}</dd>
-      <dt>Kondisi</dt><dd>${meter(p.kondisi)}</dd>`;
+      ${p.size ? `<dt>Size</dt><dd>${esc(p.size)}</dd>` : ""}
+      ${p.kondisi ? `<dt>Kondisi</dt><dd>${meter(p.kondisi)}</dd>` : ""}`;
     $("#detail-catatan").textContent = p.catatan;
 
     const wa = $("#detail-wa");
